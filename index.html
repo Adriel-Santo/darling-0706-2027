@@ -395,9 +395,9 @@
         <p class="music-quote">
           Inspirada na mensagem da canção sobre como cada desvio, espera e passo difícil valeu a pena por levar até o encontro certo.
         </p>
-        <audio id="audio-history" preload="none" src=""></audio>
+        <audio id="audio-history" preload="metadata" src="01-bless-the-broken-road.mp3"></audio>
         <div class="music-actions">
-          <button class="btn-small btn-play" onclick="toggleAudio('audio-history', this)">▶ Tocar faixa</button>
+          <button class="btn-small btn-play" data-audio-id="audio-history" onclick="toggleAudio('audio-history', this)">▶ Tocar faixa</button>
           <a class="btn-small btn-link" target="_blank" rel="noopener"
              href="https://www.youtube.com/results?search_query=Rascal+Flatts+Bless+The+Broken+Road">
             Ouvir no YouTube
@@ -456,9 +456,9 @@
         <p class="music-quote">
           Inspirada na proposta da música de querer viver a vida inteira ao lado de quem se ama, imaginando o futuro a dois.
         </p>
-        <audio id="audio-lifetime" preload="none" src=""></audio>
+        <audio id="audio-lifetime" preload="metadata" src="02-lifetime.mp3"></audio>
         <div class="music-actions">
-          <button class="btn-small btn-play" onclick="toggleAudio('audio-lifetime', this)">▶ Tocar faixa</button>
+          <button class="btn-small btn-play" data-audio-id="audio-lifetime" onclick="toggleAudio('audio-lifetime', this)">▶ Tocar faixa</button>
           <a class="btn-small btn-link" target="_blank" rel="noopener"
              href="https://www.youtube.com/results?search_query=Justin+Bieber+Lifetime">
             Ouvir no YouTube
@@ -474,9 +474,9 @@
         <p class="music-quote">
           Inspirada na ideia de dedicar cada dia e cada hora para amar, cuidar e estar ao seu lado — hoje, no altar e por toda a vida.
         </p>
-        <audio id="audio-10k" preload="none" src=""></audio>
+        <audio id="audio-10k" preload="metadata" src="03-10000-hours.mp3"></audio>
         <div class="music-actions">
-          <button class="btn-small btn-play" onclick="toggleAudio('audio-10k', this)">▶ Tocar faixa</button>
+          <button class="btn-small btn-play" data-audio-id="audio-10k" onclick="toggleAudio('audio-10k', this)">▶ Tocar faixa</button>
           <a class="btn-small btn-link" target="_blank" rel="noopener"
              href="https://www.youtube.com/results?search_query=Dan+Shay+Justin+Bieber+10000+Hours">
             Ouvir no YouTube
@@ -526,9 +526,9 @@
         <p class="music-quote">
           Inspirada na entrega da canção sobre o quanto não faria sentido seguir sem você e o quanto o meu coração pertence a você.
         </p>
-        <audio id="audio-yours" preload="none" src=""></audio>
+        <audio id="audio-yours" preload="metadata" src="04-yours.mp3"></audio>
         <div class="music-actions">
-          <button class="btn-small btn-play" onclick="toggleAudio('audio-yours', this)">▶ Tocar faixa</button>
+          <button class="btn-small btn-play" data-audio-id="audio-yours" onclick="toggleAudio('audio-yours', this)">▶ Tocar faixa</button>
           <a class="btn-small btn-link" target="_blank" rel="noopener"
              href="https://www.youtube.com/results?search_query=Russell+Dickerson+Yours">
             Ouvir no YouTube
@@ -585,28 +585,37 @@ Te amo hoje, amanhã e sempre, para todo o sempre. Você é a mulher da minha vi
     function toggleAudio(audioId, btnEl) {
       const targetAudio = document.getElementById(audioId);
       const allAudios = Array.from(document.querySelectorAll('audio'));
-      const allBtns = Array.from(document.querySelectorAll('.btn-play'));
 
-      if (!targetAudio.getAttribute('src')) {
+      if (!targetAudio || !targetAudio.getAttribute('src')) {
         alert('Dica: coloque o caminho de um arquivo .mp3 no atributo src desse <audio> ou clique em "Ouvir no YouTube"!');
         return;
       }
 
-      allAudios.forEach((aud, idx) => {
+      allAudios.forEach((aud) => {
         if (aud.id !== audioId) {
           aud.pause();
-          if (allBtns[idx]) allBtns[idx].textContent = '▶ Tocar faixa';
+          const otherBtn = document.querySelector(`.btn-play[data-audio-id="${aud.id}"]`);
+          if (otherBtn) otherBtn.textContent = '▶ Tocar faixa';
         }
       });
 
       if (targetAudio.paused) {
-        targetAudio.play();
+        targetAudio.play().catch(() => {
+          alert('Não foi possível reproduzir este arquivo de áudio agora.');
+        });
         btnEl.textContent = '⏸ Pausar faixa';
       } else {
         targetAudio.pause();
         btnEl.textContent = '▶ Tocar faixa';
       }
     }
+
+    document.querySelectorAll('audio').forEach((aud) => {
+      aud.addEventListener('ended', () => {
+        const btn = document.querySelector(`.btn-play[data-audio-id="${aud.id}"]`);
+        if (btn) btn.textContent = '▶ Tocar faixa';
+      });
+    });
 
     // ==========================================
     // 3. CONTADORES EM TEMPO REAL
